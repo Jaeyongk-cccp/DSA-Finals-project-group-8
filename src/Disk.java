@@ -1,4 +1,4 @@
-public class Disk {
+public class Disk implements Comparable {
   private double length;
   private final double width; // Make this some number
   private String color;
@@ -10,7 +10,13 @@ public class Disk {
   
   @Override
   public int compareTo(Disk other) {
-    return (int) (this.length - other.length);
+    if (this.length > other.length) {
+      return 1;
+    } else if (this.length == other.length) {
+      return 0;
+    } else {
+      return -1;
+    }
   }
 
   public double getLength() {
