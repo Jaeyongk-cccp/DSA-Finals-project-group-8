@@ -1,8 +1,9 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 import java.util.Stack;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -11,37 +12,54 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-public class Game extends Application {
+public class Game extends Application implements EventHandler<ActionEvent> {
     ArrayList<Stack<Disk>> towers = new ArrayList<>(3);
-    static int difference = 0;
-    static final Color[] COLORS = {Color.BLACK, Color.BLUE, Color.CYAN, Color.GRAY, Color.GREEN, Color.MAGENTA,
-            Color.ORANGE, Color.PINK, Color.RED, Color.WHITE, Color.YELLOW};
+    Button[] buttons = new Button[9];
+    int difference = 0;
+    int minimumMoves;
+    static final Color[] COLORS = {Color.RED, Color.BLUE, Color.YELLOW, Color.GREEN, Color.ORANGE, Color.CYAN,
+            Color.PINK, Color.MAGENTA, Color.GRAY, Color.BLACK};
 
     @Override
     public void start(Stage stage) {
-        Label label = new Label("Enter a number (3 - 11) in the console for the amount of disks.");
-        Scene scene = new Scene(new StackPane(label), 1000, 750);
+        Label label = new Label("Choose the amount of disks.");
+        StackPane pane = new StackPane(label);
+        Scene scene = new Scene(pane, 1000, 750);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
         stage.show();
 
+        for (int i = 0; i < 9; i++) {
+            buttons[i] = new Button("" + (i + 2));
+            buttons[i].setOnAction(this);
+            pane.getChildren().add(buttons[i]);
+        }
+
         for (int i = 0; i < 3; i++) {
             towers.add(new Stack<>());
         }
+    }
 
-        int colorIndex = 0;
-        Scanner in = new Scanner(System.in);
-        System.out.print("Enter a number for the amount of disks: ");
-        int numDisks = in.nextInt();
-        while (numDisks < 3 || numDisks > 11) {
-            System.out.print("Not a valid number, try again: ");
-            numDisks = in.nextInt();
-        }
-        in.close();
-        for (int n = 0; n < numDisks; n++) {
-            towers.getFirst().push(new Disk(500 - difference, COLORS[colorIndex]));
-            difference += 40;
-            colorIndex++;
+    @Override
+    public void handle(ActionEvent event) {
+        for (int i = 0; i < 9; i++) { // Make this the else block in the if/else-if/else chain after adding keybinds
+            Button button = buttons[i];
+            if (button == event.getSource()) {
+                int numDisks = Integer.parseInt(button.getText());
+                minimumMoves = (int) Math.pow(2, numDisks) - 1;
+
+                for (int j = 0; j < numDisks; j++) {
+                    towers.getFirst().push(new Disk(500 - difference, COLORS[j]));
+                    difference += 40;
+                }
+
+                for (Button b : buttons) {
+                    b.setVisible(false);
+                    b.setManaged(false);
+                }
+
+                break;
+            }
         }
     }
 
