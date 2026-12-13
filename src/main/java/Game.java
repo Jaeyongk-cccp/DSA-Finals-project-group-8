@@ -9,7 +9,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 public class Game extends Application implements EventHandler<ActionEvent> {
@@ -22,8 +23,11 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
     @Override
     public void start(Stage stage) {
-        Label label = new Label("Choose the amount of disks.");
-        StackPane pane = new StackPane(label);
+        Label label = new Label("Choose an amount of disks.");
+        label.setFont(new Font(35));
+        label.setLayoutX(300);
+        label.setLayoutY(50);
+        Pane pane = new Pane(label);
         Scene scene = new Scene(pane, 1000, 750);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
@@ -31,8 +35,13 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
         for (int i = 0; i < 9; i++) {
             buttons[i] = new Button("" + (i + 2));
-            buttons[i].setOnAction(this);
-            pane.getChildren().add(buttons[i]);
+            Button button = buttons[i];
+            button.setFont(new Font(25));
+            button.setPrefSize(75, 75);
+            button.setLayoutX(65 + 100 * i);
+            button.setLayoutY(150);
+            button.setOnAction(this);
+            pane.getChildren().add(button);
         }
 
         for (int i = 0; i < 3; i++) {
