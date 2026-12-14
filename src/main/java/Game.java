@@ -48,6 +48,54 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
         for (int i = 0; i < 3; i++) {
             towers.add(new Stack<>());
+        Button startButton = new Button("Start");
+    startButton.setFont(new Font(25));
+    startButton.setPrefSize(150, 60);
+    startButton.setLayoutX(425);
+    startButton.setLayoutY(260);
+    pane.getChildren().add(startButton);
+
+startButton.setOnAction(event -> {
+    gameStarted = true;
+    buttons[selectedIndex].fire();
+    startButton.setVisible(false);
+    startButton.setManaged(false);
+});
+
+scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+    if (gameStarted) {
+        return;
+    }
+
+    switch (event.getCode()) {
+        case LEFT:
+            selectDiskButton(Math.floorMod(selectedIndex - 1, buttons.length));
+            break;
+        case RIGHT:
+            selectDiskButton((selectedIndex + 1) % buttons.length);
+            break;
+        case DOWN:
+            startButton.requestFocus();
+            break;
+        case UP:
+            buttons[selectedIndex].requestFocus();
+            break;
+        case ENTER:
+            if (startButton.isFocused()) {
+                startButton.fire();
+            } else {
+                buttons[selectedIndex].fire();
+            }
+            break;
+        default:
+            return;
+    }
+
+    event.consume();
+});
+
+selectDiskButton(0);
+            
         }
     }
 
