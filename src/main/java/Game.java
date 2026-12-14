@@ -125,7 +125,12 @@ selectDiskButton(0);
             }
         }
     }
-
+private void selectDiskButton(int index) {
+buttons[selectedIndex].setStyle("");
+selectedIndex = index;
+buttons[selectedIndex].setStyle("-fx-base: #9ccbff;");
+buttons[selectedIndex].requestFocus();
+}
     public static void main(String[] args) {
         launch(args);
     }
