@@ -1,0 +1,4 @@
+<properties>
+    <maven.compiler.release>25.0.4</maven.compiler.release>
+    <javafx.version>25.0.4</javafx.version>
+</properties>
