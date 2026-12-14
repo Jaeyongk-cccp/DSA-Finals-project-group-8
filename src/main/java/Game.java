@@ -104,6 +104,10 @@ selectDiskButton(0);
         for (int i = 0; i < 9; i++) { // Make this the else block in the if/else-if/else chain after adding keybinds
             Button button = buttons[i];
             if (button == event.getSource()) {
+                if (!gameStarted) {
+                selectDiskButton(i);
+                break;
+                }
                 int numDisks = Integer.parseInt(button.getText());
                 minimumMoves = (int) Math.pow(2, numDisks) - 1;
 
