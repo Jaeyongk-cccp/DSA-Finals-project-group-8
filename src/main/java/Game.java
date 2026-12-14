@@ -18,7 +18,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     Button[] buttons = new Button[9];
     int difference = 0;
     int minimumMoves;
-    private int selectedIndex = 0
+    private int selectedIndex = 0;
     private boolean gameStarted = false;
     static final Color[] COLORS = {Color.RED, Color.BLUE, Color.YELLOW, Color.GREEN, Color.ORANGE, Color.CYAN,
             Color.PINK, Color.MAGENTA, Color.GRAY, Color.BLACK};
@@ -48,6 +48,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
         for (int i = 0; i < 3; i++) {
             towers.add(new Stack<>());
+        }
         Button startButton = new Button("Start");
     startButton.setFont(new Font(25));
     startButton.setPrefSize(150, 60);
@@ -97,7 +98,6 @@ scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
 selectDiskButton(0);
             
         }
-    }
 
     @Override
     public void handle(ActionEvent event) {
