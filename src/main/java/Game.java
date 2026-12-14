@@ -18,6 +18,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     Button[] buttons = new Button[9];
     int difference = 0;
     int minimumMoves;
+    private int selectedIndex = 0
+    private boolean gameStarted = false;
     static final Color[] COLORS = {Color.RED, Color.BLUE, Color.YELLOW, Color.GREEN, Color.ORANGE, Color.CYAN,
             Color.PINK, Color.MAGENTA, Color.GRAY, Color.BLACK};
 
