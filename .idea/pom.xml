@@ -1,4 +1,5 @@
 <properties>
+    <!-- Change "25.0.4" to the JDK/SDK version you are on (IntelliJ), 25.0.4 was the version we used -->
     <maven.compiler.release>25.0.4</maven.compiler.release>
     <javafx.version>25.0.4</javafx.version>
 </properties>
