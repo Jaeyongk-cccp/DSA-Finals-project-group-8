@@ -1,6 +1,5 @@
 import java.util.ArrayList;
 import java.util.Stack;
-import java.util.Iterator;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -17,15 +16,15 @@ import javafx.stage.Stage;
 
 public class Game extends Application implements EventHandler<ActionEvent> {
     private Pane pane;
-    private ArrayList<Stack<Disk>> towers = new ArrayList<>(3);
-    private Button[] buttons = new Button[9];
+    private ArrayList<Stack<Disk>> pegs = new ArrayList<>(3);
+    private Button[] buttons = new Button[8];
     private int difference = 0;
     private int minimumMoves;
     private int moves;
     private int selectedIndex = 0;
     private boolean gameStarted = false;
-    private static final Color[] COLORS = {Color.RED, Color.BLUE, Color.YELLOW, Color.GREEN, Color.ORANGE, Color.CYAN,
-            Color.PINK, Color.MAGENTA, Color.GRAY, Color.BLACK};
+    private static final Color[] COLORS = {Color.CRIMSON, Color.ROYALBLUE, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
+            Color.TEAL, Color.MEDIUMORCHID, Color.SLATEBLUE, Color.SIENNA};
 
     @Override
     public void start(Stage stage) {
@@ -34,12 +33,12 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         startingPrompt.setLayoutX(300);
         startingPrompt.setLayoutY(50);
         pane = new Pane(startingPrompt);
-        Scene scene = new Scene(pane, 1000, 750);
+        Scene scene = new Scene(pane, 2500, 900);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
         stage.show();
 
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < buttons.length; i++) {
             buttons[i] = new Button("" + (i + 2));
             Button button = buttons[i];
             button.setFont(new Font(25));
@@ -51,7 +50,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         }
 
         for (int i = 0; i < 3; i++) {
-            towers.add(new Stack<>());
+            pegs.add(new Stack<>());
         }
 
         Button startButton = new Button("Start");
@@ -106,18 +105,20 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
     @Override
     public void handle(ActionEvent event) {
-        for (int i = 0; i < 9; i++) { // Make this the else block in the if/else-if/else chain after adding keybinds
+        for (int i = 0; i < buttons.length; i++) { // Make this the else block in the if/else-if/else chain after adding keybinds
             Button button = buttons[i];
+
             if (button == event.getSource()) {
                 if (!gameStarted) {
                     selectDiskButton(i);
                     break;
                 }
+
                 int numDisks = Integer.parseInt(button.getText());
                 minimumMoves = (int) Math.pow(2, numDisks) - 1;
 
                 for (int j = 0; j < numDisks; j++) {
-                    towers.getFirst().push(new Disk(500 - difference, COLORS[j]));
+                    pegs.get(0).push(new Disk(400 - difference, COLORS[j]));
                     difference += 40;
                 }
 
@@ -129,12 +130,13 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 Label minMoveLabel = new Label("Minimum moves: " + minimumMoves);
                 pane.getChildren().add(minMoveLabel);
                 minMoveLabel.setFont(new Font(20));
+                minMoveLabel.setLayoutY(10);
                 minMoveLabel.setLayoutX(10);
                 Label currentMoveLabel = new Label("Your moves: " + moves);
                 pane.getChildren().add(currentMoveLabel);
                 currentMoveLabel.setFont(new Font(20));
                 currentMoveLabel.setLayoutX(10);
-                currentMoveLabel.setLayoutY(30);
+                currentMoveLabel.setLayoutY(40);
 
                 for (int j = 0; j < 3; j++) {
                     Rectangle peg = new Rectangle(50, 500);
@@ -142,9 +144,11 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                     peg.setFill(Color.DARKGRAY);
                     peg.setStroke(Color.BLACK);
                     peg.setStrokeWidth(2.5);
-                    peg.setLayoutX(175 + 300 * j);
+                    peg.setLayoutX(200 + 625 * j);
                     peg.setLayoutY(200);
                 }
+
+                drawDisks();
                 break;
             }
         }
@@ -157,10 +161,26 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         buttons[selectedIndex].requestFocus();
     }
 
-    private void showDisks() {
-        Iterator<Disk> leftPegIterator = towers.get(0).iterator();
-        Iterator<Disk> middlePegIterator = towers.get(1).iterator();
-        Iterator<Disk> rightPegIterator = towers.get(2).iterator();
+    private void drawDisks() {
+        int xPos = 225;
+        int yPos = 665;
+
+        for (int i = 0; i < 3; i++) {
+            for (Disk disk : pegs.get(i)) {
+                Rectangle rectangle = new Rectangle(disk.getLength(), disk.getWidth());
+                rectangle.setArcHeight(20);
+                rectangle.setArcWidth(25);
+                rectangle.setStroke(Color.BLACK);
+                rectangle.setStrokeWidth(2.5);
+                rectangle.setFill(disk.getColor());
+                rectangle.setLayoutX(xPos - (double) disk.getLength() / 2);
+                rectangle.setLayoutY(yPos);
+                pane.getChildren().add(rectangle);
+                yPos -= disk.getWidth();
+            }
+            xPos += 625;
+            yPos = 665;
+        }
     }
 
     public static void main(String[] args) {
