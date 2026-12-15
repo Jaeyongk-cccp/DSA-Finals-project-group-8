@@ -1,5 +1,3 @@
-package main;
-
 import javafx.scene.paint.Color;
 
 public class Disk implements Comparable<Disk> {
