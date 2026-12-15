@@ -7,10 +7,12 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
+        <!-- Change 25.0.4,25, and 5.14.5 to whatever versions of JDK/SDK, JavaFX, and JUnit you are using -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <javafx.version>25.0.4</javafx.version>
+        <junit.version>5.14.5</junit.version>
     </properties>
 
     <dependencies>
@@ -24,6 +26,14 @@
             <artifactId>javafx-fxml</artifactId>
             <version>${javafx.version}</version>
         </dependency>
+
+        <!-- JUnit 5 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -35,6 +45,13 @@
                 <configuration>
                     <mainClass>Launcher</mainClass>
                 </configuration>
+            </plugin>
+
+            <!-- Runs JUnit 5 tests with 'mvn test' -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.7.0</version>
             </plugin>
         </plugins>
     </build>
