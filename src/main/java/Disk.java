@@ -1,13 +1,25 @@
 import javafx.scene.paint.Color;
 
 public class Disk implements Comparable<Disk> {
-    private final double length;
-    private final double width = 100; // Make this some number
+    private final int length;
+    private final int width = 50;
     private final Color color;
 
-    public Disk(double length, Color color) {
+    public Disk(int length, Color color) {
       this.length = length;
       this.color = color;
+    }
+
+    public int getLength() {
+        return length;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public Color getColor() {
+        return color;
     }
 
     @Override
