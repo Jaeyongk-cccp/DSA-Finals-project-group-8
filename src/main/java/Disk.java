@@ -1,5 +1,13 @@
 import javafx.scene.paint.Color;
 
+/**
+ * Represents a disk in the Towers of Hanoi game.
+ * Each disk has specific dimensions and a color, and can be compared to another disk for determining
+    legal/illegal moves.
+ *
+ * @author KDX-Batch3
+ * @author kavin-b492
+ */
 public class Disk implements Comparable<Disk> {
     private final int length;
     private static final int height = 50;

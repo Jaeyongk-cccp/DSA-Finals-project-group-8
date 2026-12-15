@@ -13,6 +13,14 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
+/**
+ * Runs the Towers of Hanoi game from start to finish.
+ * Chooses the amount of disks, draws them, places them, and displays messages for
+    legal/illegal/finishing moves.
+ *
+ * @author KDX-Batch3
+ * @author kavinb-492
+ */
 public class Game extends Application implements EventHandler<ActionEvent> {
     private Pane pane;
     private ArrayList<Stack<Disk>> pegs = new ArrayList<>(3);
@@ -25,6 +33,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     private static final Color[] COLORS = {Color.CRIMSON, Color.ROYALBLUE, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
             Color.TEAL, Color.MEDIUMORCHID, Color.SLATEBLUE, Color.SIENNA};
 
+    /**
+     * Controls the pregame, including the starting prompt and disk quantity decision.
+     * @param stage the stage for this application which contains the scene that the game plays on
+     */
     @Override
     public void start(Stage stage) {
         Label startingPrompt = new Label("Choose an amount of disks.");
@@ -102,6 +114,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         selectDiskButton(0);
     }
 
+    /**
+     * Controls actions based on what event occurred.
+     * @param event the event (click, key press) that occurred
+     */
     @Override
     public void handle(ActionEvent event) {
         for (int i = 0; i < buttons.length; i++) { // Make this the else block in the if/else-if/else chain after adding keybinds
@@ -153,6 +169,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         }
     }
 
+    /**
+     * Assists in choosing the starting button for the amount of disks using keys.
+     * @param index the index of a Button in the Button array
+     */
     private void selectDiskButton(int index) {
         buttons[selectedIndex].setStyle("");
         selectedIndex = index;
@@ -160,13 +180,16 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         buttons[selectedIndex].requestFocus();
     }
 
+    /**
+     * Draws the visual disk representation of the pegs based on the state of each peg (Stack).
+     */
     private void drawDisks() {
         int xPos = 225;
         int yPos = 665;
 
         for (int i = 0; i < 3; i++) {
             for (Disk disk : pegs.get(i)) {
-                Rectangle rectangle = new Rectangle(disk.getLength(), disk.getWidth());
+                Rectangle rectangle = new Rectangle(disk.getLength(), disk.getHeight());
                 rectangle.setArcHeight(20);
                 rectangle.setArcWidth(25);
                 rectangle.setStroke(Color.BLACK);
@@ -175,13 +198,17 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 rectangle.setLayoutX(xPos - (double) disk.getLength() / 2);
                 rectangle.setLayoutY(yPos);
                 pane.getChildren().add(rectangle);
-                yPos -= disk.getWidth();
+                yPos -= disk.getHeight();
             }
             xPos += 625;
             yPos = 665;
         }
     }
 
+    /**
+     * The main method that runs the game.
+     * @param args the arguments passed to the main method
+     */
     public static void main(String[] args) {
         launch(args);
     }
