@@ -83,10 +83,6 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             mainPane.getChildren().add(button);
         }
 
-        for (int i = 0; i < 3; i++) {
-            pegs.add(new Stack<>());
-        }
-
         Button startButton = new Button("Start");
         startButton.setFont(new Font(25));
         startButton.setPrefSize(150, 60);
