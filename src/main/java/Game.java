@@ -263,11 +263,16 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             diskPane.getChildren().add(disk);
         }
     }
-
+/** Checks whether all disks are legally stacked on the right most peg 
+    @retturn true if the puzzle is solved 
+    */
     private boolean gameCompleted() {
         return pegs.get(2).size() == numDisks;
     }
-
+/**
+ * Handles the arrow keys for selecting a tower and the spacebar for picking up or dropping a disk during an active game.
+ * @param event the key press to handle
+ */
     private void handleTowerKey(KeyEvent event) {
         if (gameCompleted()) {
             return;
@@ -293,7 +298,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         }
         event.consume();
     }
-
+/**
+ * Resets the previous tower's color and starts the flashing highlight on the selected tower.
+ * @param index the zero-based index of the tower to select
+ */
     private void selectTower(int index) {
         towerFlash.stop();
         towerShapes[selectedTower].setFill(Color.DARKGRAY);
@@ -304,7 +312,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         towerFlash.setAutoReverse(true);
         towerFlash.playFromStart();
     }
-
+/**
+ * Picks up the top disk from the selected tower or places the held disk.
+ * An illegal placement displays a message and stops user from plaing disk. Solving the puzzle displays a win message.
+ */
     private void pickUpOrDropDisk() {
         Stack<Disk> tower = pegs.get(selectedTower);
 
