@@ -26,16 +26,16 @@ import javafx.util.Duration;
  */
 public class Game extends Application implements EventHandler<ActionEvent> {
     private Pane mainPane;
-    private Pane diskPane = new Pane();
-    private ArrayList<Stack<Disk>> pegs = new ArrayList<>(3);
-    private Button[] buttons = new Button[8];
+    private final Pane diskPane = new Pane();
+    private final Label illegalMoveMessage = new Label();
+    private final ArrayList<Stack<Disk>> pegs = new ArrayList<>(3);
+    private final Button[] buttons = new Button[8];
     private int difference = 0;
-    private int minimumMoves;
     private int moves;
     private int numDisks;
     private int selectedIndex = 0;
     private boolean gameStarted = false;
-    private static final Color[] COLORS = {Color.CRIMSON, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
+    private static final Color[] COLORS = {Color.CRIMSON, Color.CHOCOLATE, Color.GOLDENROD, Color.SEAGREEN,
             Color.TEAL, Color.ROYALBLUE, Color.SLATEBLUE, Color.MEDIUMORCHID, Color.SIENNA};
     private final Rectangle[] towerShapes = new Rectangle[3];
     private final FillTransition towerFlash = new FillTransition(
@@ -125,6 +125,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             event.consume();
             
         });
+
         scene.addEventFilter(KeyEvent.KEY_RELEASED, event -> {
             if (event.getCode() == javafx.scene.input.KeyCode.SPACE) {
                 spaceHeld = false;
@@ -151,8 +152,12 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                     break;
                 }
 
+                illegalMoveMessage.setFont(new Font(50));
+                illegalMoveMessage.setLayoutX(645);
+                illegalMoveMessage.setLayoutY(100);
+                mainPane.getChildren().add(illegalMoveMessage);
+
                 numDisks = Integer.parseInt(button.getText());
-                minimumMoves = (int) Math.pow(2, numDisks) - 1;
 
                 for (int j = 0; j < numDisks; j++) {
                     pegs.get(0).push(new Disk(400 - difference, COLORS[j]));
@@ -164,7 +169,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                     b.setManaged(false);
                 }
 
-                Label minMoveLabel = new Label("Minimum moves: " + minimumMoves);
+                Label minMoveLabel = new Label("Minimum moves: " + ((int) Math.pow(2, numDisks) - 1));
                 mainPane.getChildren().add(minMoveLabel);
                 minMoveLabel.setFont(new Font(20));
                 minMoveLabel.setLayoutY(10);
@@ -231,7 +236,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             xPos += 500;
             yPos = 750;
         }
-                if (heldDisk != null) {
+
+        if (heldDisk != null) {
             Rectangle disk = new Rectangle(
                     heldDisk.getLength(), heldDisk.getHeight(), heldDisk.getColor());
             disk.setArcHeight(20);
@@ -266,7 +272,12 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     private boolean gameCompleted() {
         return pegs.get(2).size() == numDisks && !isIllegalMove();
     }
+
     private void handleTowerKey(KeyEvent event) {
+        if (gameCompleted()) {
+            return;
+        }
+
         switch (event.getCode()) {
             case LEFT:
                 selectTower(Math.floorMod(selectedTower - 1, pegs.size()));
@@ -287,7 +298,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         }
         event.consume();
     }
-       private void selectTower(int index) {
+
+    private void selectTower(int index) {
         towerFlash.stop();
         towerShapes[selectedTower].setFill(Color.DARKGRAY);
 
@@ -308,13 +320,17 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
             heldDisk = tower.pop();
             pickupTower = selectedTower;
+            illegalMoveMessage.setText("");
+
         } else {
             if (!tower.isEmpty() && heldDisk.compareTo(tower.peek()) > 0) {
+                illegalMoveMessage.setText("Illegal Move!");
                 return;
             }
 
             tower.push(heldDisk);
             heldDisk = null;
+            illegalMoveMessage.setText("");
 
             if (selectedTower != pickupTower) {
                 moves++;
@@ -322,7 +338,14 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             }
 
             if (gameCompleted()) {
+                towerFlash.stop();
+                towerShapes[selectedTower].setFill(Color.DARKGRAY);
                 moveCounter.setText("You won in " + moves + " moves!");
+                Label completionMessage = new Label("Congrats, you won!");
+                completionMessage.setFont(new Font(50));
+                completionMessage.setLayoutX(575);
+                completionMessage.setLayoutY(150);
+                mainPane.getChildren().add(completionMessage);
             }
         }
 
