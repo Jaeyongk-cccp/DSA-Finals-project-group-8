@@ -22,12 +22,14 @@ import javafx.stage.Stage;
  * @author kavinb-492
  */
 public class Game extends Application implements EventHandler<ActionEvent> {
-    private Pane pane;
+    private Pane mainPane;
+    private Pane diskPane = new Pane();
     private ArrayList<Stack<Disk>> pegs = new ArrayList<>(3);
     private Button[] buttons = new Button[8];
     private int difference = 0;
     private int minimumMoves;
     private int moves;
+    private int numDisks;
     private int selectedIndex = 0;
     private boolean gameStarted = false;
     private static final Color[] COLORS = {Color.CRIMSON, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
@@ -43,8 +45,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         startingPrompt.setFont(new Font(35));
         startingPrompt.setLayoutX(505);
         startingPrompt.setLayoutY(50);
-        pane = new Pane(startingPrompt);
-        Scene scene = new Scene(pane, 1000, 900);
+        mainPane = new Pane(startingPrompt);
+        Scene scene = new Scene(mainPane, 1000, 900);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
         stage.show();
@@ -57,7 +59,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             button.setLayoutX(335 + 100 * i);
             button.setLayoutY(150);
             button.setOnAction(this);
-            pane.getChildren().add(button);
+            mainPane.getChildren().add(button);
         }
 
         for (int i = 0; i < 3; i++) {
@@ -69,7 +71,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         startButton.setPrefSize(150, 60);
         startButton.setLayoutX(650);
         startButton.setLayoutY(260);
-        pane.getChildren().add(startButton);
+        mainPane.getChildren().add(startButton);
 
         startButton.setOnAction(event -> {
             gameStarted = true;
@@ -129,7 +131,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                     break;
                 }
 
-                int numDisks = Integer.parseInt(button.getText());
+                numDisks = Integer.parseInt(button.getText());
                 minimumMoves = (int) Math.pow(2, numDisks) - 1;
 
                 for (int j = 0; j < numDisks; j++) {
@@ -143,25 +145,27 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 }
 
                 Label minMoveLabel = new Label("Minimum moves: " + minimumMoves);
-                pane.getChildren().add(minMoveLabel);
+                mainPane.getChildren().add(minMoveLabel);
                 minMoveLabel.setFont(new Font(20));
                 minMoveLabel.setLayoutY(10);
                 minMoveLabel.setLayoutX(10);
                 Label currentMoveLabel = new Label("Your moves: " + moves);
-                pane.getChildren().add(currentMoveLabel);
+                mainPane.getChildren().add(currentMoveLabel);
                 currentMoveLabel.setFont(new Font(20));
                 currentMoveLabel.setLayoutX(10);
                 currentMoveLabel.setLayoutY(40);
 
                 for (int j = 0; j < 3; j++) {
                     Rectangle peg = new Rectangle(50, 500);
-                    pane.getChildren().add(peg);
+                    mainPane.getChildren().add(peg);
                     peg.setFill(Color.DARKGRAY);
                     peg.setStroke(Color.BLACK);
                     peg.setStrokeWidth(2.5);
                     peg.setLayoutX(250 + 500 * j);
                     peg.setLayoutY(300);
                 }
+
+                mainPane.getChildren().add(diskPane);
 
                 drawDisks();
                 break;
@@ -184,6 +188,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
      * Draws the visual disk representation of the pegs based on the state of each peg (Stack).
      */
     private void drawDisks() {
+        diskPane.getChildren().clear();
         int xPos = 275;
         int yPos = 750;
 
@@ -197,20 +202,31 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 rectangle.setFill(disk.getColor());
                 rectangle.setLayoutX(xPos - (double) disk.getLength() / 2);
                 rectangle.setLayoutY(yPos);
-                pane.getChildren().add(rectangle);
+                diskPane.getChildren().add(rectangle);
                 yPos -= disk.getHeight();
             }
             xPos += 500;
-            yPos = 665;
+            yPos = 750;
         }
     }
 
-    private void displayIllegalMoveMessage() {
+    private boolean isIllegalMove() {
+        for (Stack<Disk> peg : pegs) {
+            if (peg.size() > 1) {
+                Disk top = peg.pop();
+                if (top.compareTo(peg.peek()) > 0) {
+                    peg.push(top);
+                    return true;
+                }
+                peg.push(top);
+            }
+        }
 
+        return false;
     }
 
-    private void displayCompletionMessage() {
-
+    private boolean gameCompleted() {
+        return pegs.get(2).size() == numDisks && !isIllegalMove();
     }
 
     /**
