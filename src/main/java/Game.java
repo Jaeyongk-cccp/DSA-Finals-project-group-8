@@ -1,24 +1,27 @@
 import java.util.ArrayList;
 import java.util.Stack;
+
+import javafx.animation.Animation;
+import javafx.animation.FillTransition;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.control.Button;
-import javafx.scene.paint.Color;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-
+import javafx.util.Duration;
 /**
  * Runs the Towers of Hanoi game from start to finish.
  * Chooses the amount of disks, draws them, places them, and displays messages for
     legal/illegal/finishing moves.
  *
- * @author KDX-Batch3
+ * @author KDX-Batch
  * @author kavinb-492
  */
 public class Game extends Application implements EventHandler<ActionEvent> {
@@ -34,7 +37,15 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     private boolean gameStarted = false;
     private static final Color[] COLORS = {Color.CRIMSON, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
             Color.TEAL, Color.ROYALBLUE, Color.SLATEBLUE, Color.MEDIUMORCHID, Color.SIENNA};
+    private final Rectangle[] towerShapes = new Rectangle[3];
+    private final FillTransition towerFlash = new FillTransition(
+            Duration.millis(350), Color.DARKGREEN, Color.LIMEGREEN);
 
+    private int selectedTower;
+    private int pickupTower;
+    private Disk heldDisk;
+    private boolean spaceHeld;
+    private Label moveCounter;
     /**
      * Controls the pregame, including the starting prompt and disk quantity decision.
      * @param stage the stage for this application which contains the scene that the game plays on
@@ -46,7 +57,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         startingPrompt.setLayoutX(505);
         startingPrompt.setLayoutY(50);
         mainPane = new Pane(startingPrompt);
-        Scene scene = new Scene(mainPane, 1000, 900);
+        Scene scene = new Scene(mainPane, 1500, 900);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
         stage.show();
@@ -83,6 +94,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
         scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (gameStarted) {
+                handleTowerKey(event);
                 return;
             }
 
@@ -111,8 +123,16 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             }
 
             event.consume();
+            
         });
-
+        scene.addEventFilter(KeyEvent.KEY_RELEASED, event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.SPACE) {
+                spaceHeld = false;
+                if (gameStarted) {
+                    event.consume();
+                }
+            }
+        });
         selectDiskButton(0);
     }
 
@@ -150,6 +170,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 minMoveLabel.setLayoutY(10);
                 minMoveLabel.setLayoutX(10);
                 Label currentMoveLabel = new Label("Your moves: " + moves);
+                moveCounter = currentMoveLabel;
                 mainPane.getChildren().add(currentMoveLabel);
                 currentMoveLabel.setFont(new Font(20));
                 currentMoveLabel.setLayoutX(10);
@@ -157,6 +178,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
                 for (int j = 0; j < 3; j++) {
                     Rectangle peg = new Rectangle(50, 500);
+                    towerShapes[j] = peg;
                     mainPane.getChildren().add(peg);
                     peg.setFill(Color.DARKGRAY);
                     peg.setStroke(Color.BLACK);
@@ -168,6 +190,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 mainPane.getChildren().add(diskPane);
 
                 drawDisks();
+                selectTower(0);
                 break;
             }
         }
@@ -208,6 +231,21 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             xPos += 500;
             yPos = 750;
         }
+                if (heldDisk != null) {
+            Rectangle disk = new Rectangle(
+                    heldDisk.getLength(), heldDisk.getHeight(), heldDisk.getColor());
+            disk.setArcHeight(20);
+            disk.setArcWidth(25);
+            disk.setStroke(Color.BLACK);
+            disk.setStrokeWidth(2.5);
+
+            Rectangle tower = towerShapes[selectedTower];
+            double centerX = tower.getLayoutX() + tower.getWidth() / 2.0;
+            disk.setLayoutX(centerX - heldDisk.getLength() / 2.0);
+            disk.setLayoutY(tower.getLayoutY() - heldDisk.getHeight() - 15);
+
+            diskPane.getChildren().add(disk);
+        }
     }
 
     private boolean isIllegalMove() {
@@ -227,6 +265,68 @@ public class Game extends Application implements EventHandler<ActionEvent> {
 
     private boolean gameCompleted() {
         return pegs.get(2).size() == numDisks && !isIllegalMove();
+    }
+    private void handleTowerKey(KeyEvent event) {
+        switch (event.getCode()) {
+            case LEFT:
+                selectTower(Math.floorMod(selectedTower - 1, pegs.size()));
+                drawDisks();
+                break;
+            case RIGHT:
+                selectTower((selectedTower + 1) % pegs.size());
+                drawDisks();
+                break;
+            case SPACE:
+                if (!spaceHeld && !gameCompleted()) {
+                    spaceHeld = true;
+                    pickUpOrDropDisk();
+                }
+                break;
+            default:
+                return;
+        }
+        event.consume();
+    }
+       private void selectTower(int index) {
+        towerFlash.stop();
+        towerShapes[selectedTower].setFill(Color.DARKGRAY);
+
+        selectedTower = index;
+        towerFlash.setShape(towerShapes[selectedTower]);
+        towerFlash.setCycleCount(Animation.INDEFINITE);
+        towerFlash.setAutoReverse(true);
+        towerFlash.playFromStart();
+    }
+
+    private void pickUpOrDropDisk() {
+        Stack<Disk> tower = pegs.get(selectedTower);
+
+        if (heldDisk == null) {
+            if (tower.isEmpty()) {
+                return;
+            }
+
+            heldDisk = tower.pop();
+            pickupTower = selectedTower;
+        } else {
+            if (!tower.isEmpty() && heldDisk.compareTo(tower.peek()) > 0) {
+                return;
+            }
+
+            tower.push(heldDisk);
+            heldDisk = null;
+
+            if (selectedTower != pickupTower) {
+                moves++;
+                moveCounter.setText("Your moves: " + moves);
+            }
+
+            if (gameCompleted()) {
+                moveCounter.setText("You won in " + moves + " moves!");
+            }
+        }
+
+        drawDisks();
     }
 
     /**
