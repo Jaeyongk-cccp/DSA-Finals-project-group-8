@@ -30,8 +30,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     private int moves;
     private int selectedIndex = 0;
     private boolean gameStarted = false;
-    private static final Color[] COLORS = {Color.CRIMSON, Color.ROYALBLUE, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
-            Color.TEAL, Color.MEDIUMORCHID, Color.SLATEBLUE, Color.SIENNA};
+    private static final Color[] COLORS = {Color.CRIMSON, Color.GOLDENROD, Color.CHOCOLATE, Color.SEAGREEN,
+            Color.TEAL, Color.ROYALBLUE, Color.SLATEBLUE, Color.MEDIUMORCHID, Color.SIENNA};
 
     /**
      * Controls the pregame, including the starting prompt and disk quantity decision.
@@ -41,10 +41,10 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     public void start(Stage stage) {
         Label startingPrompt = new Label("Choose an amount of disks.");
         startingPrompt.setFont(new Font(35));
-        startingPrompt.setLayoutX(300);
+        startingPrompt.setLayoutX(505);
         startingPrompt.setLayoutY(50);
         pane = new Pane(startingPrompt);
-        Scene scene = new Scene(pane, 2500, 900);
+        Scene scene = new Scene(pane, 1000, 900);
         stage.setTitle("Towers of Hanoi in Java");
         stage.setScene(scene);
         stage.show();
@@ -54,7 +54,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
             Button button = buttons[i];
             button.setFont(new Font(25));
             button.setPrefSize(75, 75);
-            button.setLayoutX(65 + 100 * i);
+            button.setLayoutX(335 + 100 * i);
             button.setLayoutY(150);
             button.setOnAction(this);
             pane.getChildren().add(button);
@@ -67,7 +67,7 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         Button startButton = new Button("Start");
         startButton.setFont(new Font(25));
         startButton.setPrefSize(150, 60);
-        startButton.setLayoutX(425);
+        startButton.setLayoutX(650);
         startButton.setLayoutY(260);
         pane.getChildren().add(startButton);
 
@@ -159,8 +159,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                     peg.setFill(Color.DARKGRAY);
                     peg.setStroke(Color.BLACK);
                     peg.setStrokeWidth(2.5);
-                    peg.setLayoutX(200 + 625 * j);
-                    peg.setLayoutY(200);
+                    peg.setLayoutX(250 + 500 * j);
+                    peg.setLayoutY(300);
                 }
 
                 drawDisks();
@@ -184,8 +184,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
      * Draws the visual disk representation of the pegs based on the state of each peg (Stack).
      */
     private void drawDisks() {
-        int xPos = 225;
-        int yPos = 665;
+        int xPos = 275;
+        int yPos = 750;
 
         for (int i = 0; i < 3; i++) {
             for (Disk disk : pegs.get(i)) {
@@ -200,9 +200,17 @@ public class Game extends Application implements EventHandler<ActionEvent> {
                 pane.getChildren().add(rectangle);
                 yPos -= disk.getHeight();
             }
-            xPos += 625;
+            xPos += 500;
             yPos = 665;
         }
+    }
+
+    private void displayIllegalMoveMessage() {
+
+    }
+
+    private void displayCompletionMessage() {
+
     }
 
     /**
