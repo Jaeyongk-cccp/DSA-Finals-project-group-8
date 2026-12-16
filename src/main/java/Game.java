@@ -46,6 +46,16 @@ public class Game extends Application implements EventHandler<ActionEvent> {
     private Disk heldDisk;
     private boolean spaceHeld;
     private Label moveCounter;
+
+    /**
+     * Makes an instance of a game (initializes Stacks for tester class).
+     */
+    public Game() {
+        for (int i = 0; i < 3; i++) {
+            pegs.add(new Stack<>());
+        }
+    }
+
     /**
      * Controls the pregame, including the starting prompt and disk quantity decision.
      * @param stage the stage for this application which contains the scene that the game plays on
@@ -254,23 +264,8 @@ public class Game extends Application implements EventHandler<ActionEvent> {
         }
     }
 
-    private boolean isIllegalMove() {
-        for (Stack<Disk> peg : pegs) {
-            if (peg.size() > 1) {
-                Disk top = peg.pop();
-                if (top.compareTo(peg.peek()) > 0) {
-                    peg.push(top);
-                    return true;
-                }
-                peg.push(top);
-            }
-        }
-
-        return false;
-    }
-
     private boolean gameCompleted() {
-        return pegs.get(2).size() == numDisks && !isIllegalMove();
+        return pegs.get(2).size() == numDisks;
     }
 
     private void handleTowerKey(KeyEvent event) {
